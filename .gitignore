@@ -3,3 +3,8 @@ lextest
 *.o
 *.out
 .DS_Store
+
+# 3号构建产物
+build/
+obj/
+*.exe

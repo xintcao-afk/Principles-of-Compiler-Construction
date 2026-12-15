@@ -133,3 +133,22 @@ g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp parser_test.cp
 
 - 实测：`subtitle.srt` 1309 块（SID 0..1308），90 条 warning（时间倒挂 1：SID 21 L102；孤立闭斜体 82；未闭合斜体 7）；`sample_tags.srt` 6 块 0 warning，标签/默认值/跨行标签/正文换行全部符合题目要求。
 - 详细文法与语义规则见 `docs/grammar.md`，数据结构与 3/4/5 号衔接见 `docs/data_structure.md`。
+
+## 10. 3号交付：时间平移 / SRT 写回 / HTML 预览（已完成）
+
+- 模块接口与实现：`shift.h` / `shift.cpp`（`shift_subtitles`、`shift_subtitles_inplace`、`parse_shift_seconds`、`build_srt`、`build_html`）。
+- 整链可执行入口：`main.cpp`（`read_file_lines → lex → parse → 平移 → 写回/预览`），可执行文件 `srttool`。
+- 自测：`shift_test.cpp`（68 项，含真实文件 1309 块整链写回再解析验证）。
+- 详细说明、算法、给 4/5 号的衔接与可复制命令：见 `docs/member3.md`；实跑产物在 `output/`。
+- 编译（与 1、2 号联编必须 `-DLEXER_NO_MAIN`，MSVC 另加 `/utf-8`）：
+
+```bash
+g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp shift.cpp main.cpp -o srttool
+g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp shift.cpp shift_test.cpp -o shifttest
+
+./shifttest
+./srttool sample_tags.srt --shift 2 -o sample_tags_plus2.srt --html sample_tags_plus2.html
+./srttool subtitle.srt --shift 2 -o subtitle_plus2.srt --html subtitle_plus2_preview.html
+```
+
+- 未改动 `common.h` 及 1、2 号源码；`output/` 内含样例输出与运行日志，可直接给 4 号验收、5 号取报告素材。
