@@ -75,12 +75,21 @@ struct Time {
     }
 };
 
+// ---------- 样式分段(选做: 2号解析标签得到, 3号 HTML 预览使用) ----------
+struct StyleRun {
+    std::string text;               // 本段文本(可含 '\n', 与原文空格一致)
+    int         font_size = 5;      // 默认 5 号
+    std::string color     = "black";// 默认黑色
+    bool        italic    = false;  // 斜体(<i>), 与 font/color 独立共存
+};
+
 struct Subt {
     int         sid = 0;
     Time        begin, end;
-    std::string content;   // 必做: 多行内容以 '\n' 连接
-                           // 选做: 2号可扩展为"分段样式列表"(每段带字号/颜色)
-                           //       扩展时保持 content 字段兼容或全组同步改
+    std::string content;   // 必做: 去标签正文, 多行以 '\n' 连接; 空格/换行原样保留
+    // ---- 以下两项为 2号选做扩展(向后兼容, 旧代码只用到 content 不受影响) ----
+    std::vector<StyleRun> runs; // 与 content 等价的样式分段: 默认值已解析(5号/黑/非斜体), 含普通文本段
+    std::string raw;            // 规范化后的原始内容(保留标签, 标签内空白已去), 供 SRT 写回; 无标签时 == content
 };
 
 #endif // SRT_COMMON_H

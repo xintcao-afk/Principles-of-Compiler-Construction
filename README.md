@@ -1,6 +1,6 @@
 # SRT 字幕解释器 · 接口说明与现状（1号 → 全组）
 
-> 更新: 2026-12-15 ｜ 1号词法部分已完成并验证，本文档是后续所有人的开工依据。
+> 更新: 2026-12-15 ｜ 1号词法、2号语法已完成并验证，本文档是后续所有人的开工依据。
 > **改动约定：改 `common.h` 必须通知全组，不要各改各的副本。**
 
 ## 0. 文件清单
@@ -12,6 +12,11 @@
 | `subtitle.srt` | 老师给的真实字幕（即课程平台下载的 view.php，已改名，原文件可删） |
 | `sample_tags.srt` | 自造的选做测试数据（含 font/color 标签，因为真实文件里没有） |
 | `lexer_output.txt` | 真实文件跑出来的 Token 流全量输出（可当报告素材） |
+| `parser.h` / `parser.cpp` | **2号语法分析器 + 语义动作**（`parse_time`、标签样式、`vector<Subt>`） |
+| `parser_test.cpp` | 2号内置自测（34 项）+ 文件模式 |
+| `docs/grammar.md` | 2号：语法文法、FIRST/FOLLOW、语义规则表、错误/警告策略、实测结果 |
+| `docs/data_structure.md` | 2号：`StyleRun` / `Subt` 扩展、接口与 3/4/5 号衔接说明 |
+| `parser_output_sample.txt` | 2号自测与样例运行输出（报告素材） |
 
 ## 1. 编译运行
 
@@ -90,7 +95,7 @@ g++ -std=c++17 -Wall -DLEXER_NO_MAIN lexer.cpp parser.cpp parser_test.cpp -o par
 
 | 人 | 基于现状要做的 |
 |---|---|
-| 2号 | `#include "common.h"`，消费 Token 流写语法分析器 + 语义动作（含 `parse_time`），产出 `vector<Subt>` |
+| 2号 | **已完成**：`parser.h` / `parser.cpp` / `parser_test.cpp`，`parse(tokens)` 产出 `ParseResult{subs, warnings}`；`Subt` 新增 `runs`/`raw`，见 `docs/` 与第 9 节 |
 | 3号 | 用 `Time::to_ms/from_ms` 写平移；srt 格式化写回；HTML 预览 |
 | 4号 | 把 `read_file_lines` 移进 IO 模块；串 `lex → 语法 → 平移 → 写回` 整链 |
 | 5号 | 报告词法小节素材在 `lexer_output.txt` + 本文第 2/6 节；大纲模板记得参考组里那份报告模板 doc |
@@ -110,3 +115,21 @@ g++ -std=c++17 -Wall -DLEXER_NO_MAIN lexer.cpp parser.cpp parser_test.cpp -o par
 1. 结构行逐行分类，正文行**整段扫描不细切**——"内容含任意字符"难点由此消解；
 2. 正文空格换行**保留**、标签体空格换行**丢弃**，两条规则在扫描器里分别实现；
 3. 词法层只认形状，合法性校验与标签含义全部下放语义层（层次清晰，好答辩）。
+
+## 9. 语法分析器（2号，已完成）
+
+- 入口：`ParseResult parse(const std::vector<Token>& tokens)`（`parser.h`），不读文件、不做 IO、不修改 Token 流。
+- 输出：`subs`（`vector<Subt>`，`content` 去标签纯文本、`runs` 样式分段、`raw` 规范化含标签原文）+ `warnings`（语义警告）。
+- 错误策略：结构错误抛 `SyntaxError{line, msg}`；时间越界 / `begin>=end` / 标签不配对只记 `ParseWarning` 不中断。
+- `common.h` 为 2号向后兼容扩展：新增 `StyleRun`，`Subt` 末尾新增 `runs`、`raw`（只增不改，需全组知情）。
+- 编译运行：
+
+```bash
+g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp parser_test.cpp -o parsertest
+./parsertest                  # 34 项内置自测
+./parsertest subtitle.srt     # 真实字幕: 1309 块, 90 条 warning
+./parsertest sample_tags.srt  # 选做样例: 6 块 0 warning
+```
+
+- 实测：`subtitle.srt` 1309 块（SID 0..1308），90 条 warning（时间倒挂 1：SID 21 L102；孤立闭斜体 82；未闭合斜体 7）；`sample_tags.srt` 6 块 0 warning，标签/默认值/跨行标签/正文换行全部符合题目要求。
+- 详细文法与语义规则见 `docs/grammar.md`，数据结构与 3/4/5 号衔接见 `docs/data_structure.md`。

@@ -1,0 +1,91 @@
+===== ./parsertest (内置自测) =====
+[PASS] T1 基本单块: 1 块 0 警告
+[PASS] T1 SID/时间字段正确
+[PASS] T1 content 正确
+[PASS] T1 无标签时 raw == content
+[PASS] T1 默认样式 runs = 1 段(5号/黑/非斜体)
+[PASS] T2 多行正文/空格/制表符原样保留
+[PASS] T2 runs 拼接 == content
+[PASS] T3 纯数字正文 2024
+[PASS] T4 末尾无空行/无换行
+[PASS] T5 多余空行容忍
+[PASS] T6 parse_time 形状解析
+[PASS] T7 时间越界记 warning 且保留记录
+[PASS] T8 时间倒挂记 warning 且保留记录
+[PASS] T9 <font=3,color=red>...</fc> 分段与默认回退
+[PASS] T9 raw 保留规范化标签
+[PASS] T10 省略 font 用 5号 / 省略 color 用黑色 + 换行保留
+[PASS] T11 标签跨行/正文换行保留
+[PASS] T12 斜体开闭(含大写 I/带空格)与默认样式共存
+[PASS] T13 斜体 + font/color 独立共存
+[PASS] T14 孤立斜体闭合忽略 / 未闭合斜体自动闭合(warning)
+[PASS] T15 font/color 嵌套栈: 省略属性用默认, 闭合回外层
+[PASS] T16 未闭合 font 标签自动闭合 + warning
+[PASS] T16 非法 font 值按默认 5号处理 + warning
+[PASS] T17 未知标签/属性容错 + warning
+[PASS] T18 结构错误抛出 SyntaxError 且定位行号
+[PASS] T19 真实文件: 1309 块
+[PASS] T19 真实文件: SID 0..1308
+[PASS] T19 真实文件: 第0块 SID/时间/正文正确
+[PASS] T19 真实文件: 分段不变式 + content 无标签
+[PASS] T19 真实文件: 90 条警告(时间倒挂1 + 孤立闭斜体82 + 未闭合斜体7)
+[PASS] T19 真实文件: SID 21 时间倒挂有 warning
+[PASS] T20 sample_tags.srt: 6 块 0 警告
+[PASS] T20 sample_tags.srt: 标签/省略默认值/跨行标签分段正确
+[PASS] T20 sample_tags.srt: 全部分段拼接 == content
+
+自测结束: 通过 34 项, 失败 0 项
+
+===== ./parsertest sample_tags.srt =====
+文件 sample_tags.srt: 解析成功, 共 6 块, 0 条警告
+分段不变式(∑runs.text == content): 全部通过
+[0] SID 0  00:00:01,000 --> 00:00:25,000
+    content: "English subtitle by : Eduun"
+    runs(1):
+      (5号, black, 非斜体) "English subtitle by : Eduun"
+[1] SID 1  00:00:26,500 --> 00:00:30,000
+    content: "This line contains digits 2024 and colons : like this"
+    runs(1):
+      (5号, black, 非斜体) "This line contains digits 2024 and colons : like this"
+[2] SID 2  00:00:30,500 --> 00:00:35,000
+    content: "red big text and normal text"
+    runs(2):
+      (3号, red, 非斜体) "red big text"
+      (5号, black, 非斜体) " and normal text"
+    raw: "<font=3,color=red>red big text</fc> and normal text"
+[3] SID 3  00:00:35,500 --> 00:00:40,000
+    content: "default size red\ndefault black small\nplain default line"
+    runs(4):
+      (5号, red, 非斜体) "default size red"
+      (5号, black, 非斜体) "\n"
+      (2号, black, 非斜体) "default black small"
+      (5号, black, 非斜体) "\nplain default line"
+    raw: "<color=red>default size red</fc>\n<font=2>default black small</fc>\nplain default line"
+[4] SID 4  00:00:40,500 --> 00:00:45,000
+    content: "sub\ntitle tag spans lines,\ncontent newlines stay"
+    runs(2):
+      (3号, red, 非斜体) "sub\ntitle"
+      (5号, black, 非斜体) " tag spans lines,\ncontent newlines stay"
+    raw: "<font=3,color=red>sub\ntitle</fc> tag spans lines,\ncontent newlines stay"
+[5] SID 5  00:00:45,500 --> 00:00:50,000
+    content: "第二块中文字幕，含全角标点：测试。"
+    runs(1):
+      (5号, black, 非斜体) "第二块中文字幕，含全角标点：测试。"
+
+===== ./parsertest subtitle.srt =====
+文件 subtitle.srt: 解析成功, 共 1309 块, 90 条警告
+分段不变式(∑runs.text == content): 全部通过
+[0] SID 0  00:00:01,000 --> 00:00:25,000
+    content: "English subtitle by : Eduun"
+    runs(1):
+      (5号, black, 非斜体) "English subtitle by : Eduun"
+...
+[1308] SID 1308  01:54:02,900 --> 01:54:04,900
+    content: "...the ellipse, governs the movement \nof the planets."
+    runs(1):
+      (5号, black, 非斜体) "...the ellipse, governs the movement \nof the planets."
+警告分类: 时间倒挂=1 孤立闭斜体=82 未闭合斜体=7 其他=0
+前 3 条警告:
+  L102 SID 21: 结束时间 00:01:21,400 不晚于开始时间 00:56:55,400
+  L127 斜体标签 <i> 未闭合（缺少 </i>），已自动闭合到字幕块末尾
+  L181 多余的斜体闭合标签 </i>，已忽略
