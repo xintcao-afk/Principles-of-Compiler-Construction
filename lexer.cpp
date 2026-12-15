@@ -83,12 +83,17 @@ std::vector<Token> lex(const std::vector<std::string>& lines) {
             continue;
         }
 
-        // 序号行: 纯数字 且 下一行是时间行(前瞻, 防止内容恰为数字被误判)
-        bool all_digits = !cur.empty();
-        for (char c : cur)
+        // 序号行: 去掉首尾空白后为纯数字, 且下一行是时间行(前瞻, 防止内容恰为数字被误判)
+        // 注意: 只有序号行允许首尾空白; 时间行和正文的空白一律不动(正文尾部空格是有效内容)
+        size_t sb = 0, se = cur.size();
+        while (sb < se && isspace(static_cast<unsigned char>(cur[sb]))) ++sb;
+        while (se > sb && isspace(static_cast<unsigned char>(cur[se - 1]))) --se;
+        std::string sid = cur.substr(sb, se - sb);
+        bool all_digits = !sid.empty();
+        for (char c : sid)
             if (!isdigit(static_cast<unsigned char>(c))) { all_digits = false; break; }
         if (all_digits && i + 1 < n && is_time_line(lines[i + 1])) {
-            emit(TokenType::SID, cur, ln);
+            emit(TokenType::SID, sid, ln);
             ++i;
             continue;
         }
@@ -183,7 +188,10 @@ std::vector<std::string> read_file_lines(const std::string& path) {
     return lines;
 }
 
-// ---------- 自测 ----------
+// ---------- 自测与入口(仅单独编译词法器时生效) ----------
+// 2号/4号集成链接本文件时加 -DLEXER_NO_MAIN, 避免多重定义 main:
+//   g++ -std=c++17 -Wall -DLEXER_NO_MAIN lexer.cpp parser.cpp parser_test.cpp -o parsertest
+#ifndef LEXER_NO_MAIN
 static void print_tokens(const std::string& title, const std::vector<Token>& ts) {
     std::cout << "----- " << title << " -----\n";
     for (const auto& t : ts)
@@ -261,6 +269,20 @@ int main(int argc, char* argv[]) {
             "2024\n"
             "\n")));
 
+    // 用例3b: 序号行带尾随空格(真实 subtitle.srt 第1行就是 "0 ")
+    // 回归用例: 断言首 Token 是 SID 且文本为去空白后的 "0"
+    {
+        auto ts = lex(to_lines(
+            "0 \n"
+            "00:00:01,000 --> 00:00:25,000\n"
+            "hello\n"
+            "\n"));
+        bool ok = (ts[0].type == TokenType::SID && ts[0].text == "0");
+        std::cout << "用例3b 序号行尾随空格: " << (ok ? "通过 ✓ (SID [0])" : "失败 ✘")
+                  << "\n\n";
+        if (!ok) print_tokens("用例3b 实际输出", ts);
+    }
+
     // 用例4: 文件末尾没有空行
     print_tokens("用例4 末尾无空行",
         lex(to_lines(
@@ -282,3 +304,4 @@ int main(int argc, char* argv[]) {
     std::cout << "自测结束\n";
     return 0;
 }
+#endif // LEXER_NO_MAIN

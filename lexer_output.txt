@@ -1,7 +1,9 @@
 ----- 文件 subtitle.srt 的 Token 流 -----
-TEXT (L3)	[0 
-00:00:01,000 --> 00:00:25,000
-English subtitle by : Eduun]
+SID (L1)	[0]
+TIME (L2)	[00:00:01,000]
+ARROW (L2)	[-->]
+TIME (L2)	[00:00:25,000]
+TEXT (L3)	[English subtitle by : Eduun]
 BLANK (L4)	[]
 SID (L5)	[1]
 TIME (L6)	[00:00:36,700]
@@ -8400,5 +8402,5 @@ of the planets.]
 BLANK (L5669)	[]
 END (L5669)	[]
 
-Token 统计: SID=1308 TIME=2616 ARROW=1308 BLANK=1309 TEXT=1316 TAG_OPEN=16 TAG_CLOSE=91 END=1 
+Token 统计: SID=1309 TIME=2618 ARROW=1309 BLANK=1309 TEXT=1316 TAG_OPEN=16 TAG_CLOSE=91 END=1 
 共 5669 行, 词法分析成功

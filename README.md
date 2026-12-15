@@ -17,8 +17,14 @@
 
 ```bash
 g++ -std=c++17 -Wall lexer.cpp -o lextest
-./lextest                # 无参数: 跑内置自测（5 组用例）
+./lextest                # 无参数: 跑内置自测（6 组用例）
 ./lextest subtitle.srt   # 文件模式: 输出 Token 流 + 统计
+```
+
+**与其他模块集成链接时**，给 lexer.cpp 加 `-DLEXER_NO_MAIN` 屏蔽其内置 `main`，避免重定义：
+
+```bash
+g++ -std=c++17 -Wall -DLEXER_NO_MAIN lexer.cpp parser.cpp parser_test.cpp -o parsertest
 ```
 
 ## 2. Token 契约（2号必读）
@@ -76,7 +82,7 @@ g++ -std=c++17 -Wall lexer.cpp -o lextest
 ## 6. 真实字幕文件的特性（联调必读）
 
 - CRLF（Windows）换行 → 已处理
-- 共 **1308 块**字幕，SID 0..1308 **完全连续**
+- 共 **1309 块**字幕，SID 0..1308 **完全连续**（首行序号 `"0 "` 带尾随空格，词法器已兼容，见 lexer.cpp 用例3b）
 - 标签只有 `<i>`/`</ i>`/`</ I>`，**无** font/color 标签
 - 内容含冒号、数字、多行、全角标点（如"："）→ 词法全部正常
 
