@@ -1,0 +1,5 @@
+# 编译产物不入库
+lextest
+*.o
+*.out
+.DS_Store
