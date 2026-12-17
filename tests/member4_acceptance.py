@@ -21,7 +21,6 @@ import json
 import os
 import platform
 import re
-import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -107,8 +106,10 @@ def plain_body(body):
     return TAG_RE.sub("", body)
 
 
-def read_log(name):
-    return (LOGS / name).read_text(encoding="utf-8")
+def write_text_lf(path, text):
+    """固定写 LF，避免 Windows 文本模式把证据日志/摘要改成 CRLF。"""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
 
 
 def run_program(exe_name, args, log_name, timeout=300):
@@ -118,7 +119,7 @@ def run_program(exe_name, args, log_name, timeout=300):
     display = [f"build/{exe_name}{EXE}"] + args
     if not exe.exists():
         text = f"missing executable: {exe}"
-        log_path.write_text(f"> {' '.join(display)}\nexit=127\n\n{text}\n", encoding="utf-8")
+        write_text_lf(log_path, f"> {' '.join(display)}\nexit=127\n\n{text}\n")
         return 127, text
     try:
         proc = subprocess.run(
@@ -139,10 +140,7 @@ def run_program(exe_name, args, log_name, timeout=300):
     except OSError as e:
         code = 126
         text = f"OSError: {e}"
-    log_path.write_text(
-        f"> {' '.join(display)}\nexit={code}\n\n{text}\n",
-        encoding="utf-8",
-    )
+    write_text_lf(log_path, f"> {' '.join(display)}\nexit={code}\n\n{text}\n")
     return code, text
 
 
@@ -502,7 +500,7 @@ def main():
     c.check("E9 不产生输出文件", not missing_out.exists())
 
     bad_start = EDGE / "bad_start.srt"
-    bad_start.write_text("00:00:01,000 --> 00:00:05,000\nx\n", encoding="utf-8", newline="\n")
+    write_text_lf(bad_start, "00:00:01,000 --> 00:00:05,000\nx\n")
     bad_start_out = EDGE / "bad_start_out.srt"
     if bad_start_out.exists():
         bad_start_out.unlink()
@@ -516,7 +514,7 @@ def main():
     c.check("E10 不产生输出文件", not bad_start_out.exists())
 
     unclosed = EDGE / "unclosed_tag.srt"
-    unclosed.write_text("0\n00:00:01,000 --> 00:00:05,000\na < b\n", encoding="utf-8", newline="\n")
+    write_text_lf(unclosed, "0\n00:00:01,000 --> 00:00:05,000\na < b\n")
     unclosed_out = EDGE / "unclosed_tag_out.srt"
     if unclosed_out.exists():
         unclosed_out.unlink()
@@ -530,7 +528,7 @@ def main():
     c.check("E11 不产生输出文件", not unclosed_out.exists())
 
     zh_in = EDGE / "中文样例.srt"
-    shutil.copyfile(ROOT / "sample_tags.srt", zh_in)
+    write_text_lf(zh_in, (ROOT / "sample_tags.srt").read_text(encoding="utf-8"))
     zh_out = EDGE / "中文输出.srt"
     zh_html = EDGE / "中文预览.html"
     for p in (zh_out, zh_html):
@@ -599,7 +597,7 @@ def main():
         "checks": c.rows,
     }
     summary_path = OUTPUT / "member4_test_summary.json"
-    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_text_lf(summary_path, json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
 
     log_groups = [
         ("基线自测", ("B",)),
@@ -626,7 +624,7 @@ def main():
             log_lines.append(line)
         log_lines.append("")
     log_lines.append("结果: " + ("PASS" if c.failed == 0 else "FAIL"))
-    (LOGS / "member4_acceptance.txt").write_text("\n".join(log_lines) + "\n", encoding="utf-8")
+    write_text_lf(LOGS / "member4_acceptance.txt", "\n".join(log_lines) + "\n")
 
     print("\n== 汇总 ==")
     print(f"检查项: {len(c.rows)}  通过: {c.passed}  失败: {c.failed}")
