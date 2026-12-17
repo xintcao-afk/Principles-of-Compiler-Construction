@@ -1,0 +1,5 @@
+> build/srttool.exe output/edge/unclosed_tag.srt --shift 2 -o output/edge/unclosed_tag_out.srt
+exit=1
+
+词法错误: 第 3 行: 标签 '<' 未闭合(缺 '>')
+

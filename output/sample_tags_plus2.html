@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sample_tags.srt</title>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#1a2230;--muted:#667085;--line:#dfe5ee;--accent:#2563eb;--screen:#f7f8fa}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);line-height:1.6;font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+.hero{max-width:980px;margin:0 auto;padding:40px 24px 10px}
+.eyebrow{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+h1{margin:8px 0 6px;font-size:28px;line-height:1.25;overflow-wrap:anywhere}
+.meta{margin:0;color:var(--muted);font-size:14px}
+.meta code{font-family:Consolas,"SFMono-Regular",monospace;font-size:13px;background:#e6ebf3;border-radius:4px;padding:1px 5px}
+.legend{max-width:980px;margin:10px auto 0;padding:0 24px;color:var(--muted);font-size:13px}
+main{max-width:980px;margin:0 auto;padding:10px 24px 56px}
+.subs{list-style:none;margin:0;padding:0}
+.sub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:14px 0;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.sub-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.sid{font-weight:700;color:var(--accent);font-family:Consolas,"SFMono-Regular",monospace}
+.time{font-family:Consolas,"SFMono-Regular",monospace;color:#334155}
+.dur{margin-left:auto;font-family:Consolas,"SFMono-Regular",monospace;color:#475467}
+.dur.bad{color:#b42318;font-weight:700}
+.warn{color:#b42318;background:#fee4e2;border-radius:999px;padding:1px 8px;font-size:12px}
+.screen{background:var(--screen);border:1px solid #e6eaf0;border-radius:10px;padding:22px 24px;display:flex;align-items:center;justify-content:center;min-height:86px}
+.caption{width:100%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.45}
+.empty{color:#98a2b3;font-size:14px}
+footer{max-width:980px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:12px}
+@media(max-width:600px){.hero{padding:28px 16px 8px}.legend{padding:0 16px}main{padding:10px 14px 40px}h1{font-size:22px}.screen{padding:16px 14px}}
+@media print{body{background:#fff}.sub{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="eyebrow">SRT SUBTITLE PREVIEW</div>
+  <h1>sample_tags.srt</h1>
+  <p class="meta">6 条字幕 · 时间范围 <code>00:00:03,000 → 00:00:52,000</code> · 平移 <code>+2.000 s (+2000 ms)</code> · 来源 <code>sample_tags.srt</code></p>
+</header>
+<p class="legend">样式预览按解析结果逐段渲染：默认 5 号字、黑色、非斜体；字号 1–7 对应 12 / 14 / 18 / 22 / 28 / 36 / 48 px；颜色直接取标签值（仅允许颜色名或 #rgb / #rrggbb）；空格与换行原样保留。预览底色为浅色，保证默认黑色文字可见。</p>
+<main>
+<ol class="subs">
+<li class="sub" id="sub-0">
+  <div class="sub-head"><span class="sid">#0</span><span class="time">00:00:03,000 → 00:00:27,000</span><span class="dur">24.000 s</span></div>
+  <div class="screen"><div class="caption"><span style="font-size:28px;color:black">English subtitle by : Eduun</span></div></div>
+</li>
+<li class="sub" id="sub-1">
+  <div class="sub-head"><span class="sid">#1</span><span class="time">00:00:28,500 → 00:00:32,000</span><span class="dur">3.500 s</span></div>
+  <div class="screen"><div class="caption"><span style="font-size:28px;color:black">This line contains digits 2024 and colons : like this</span></div></div>
+</li>
+<li class="sub" id="sub-2">
+  <div class="sub-head"><span class="sid">#2</span><span class="time">00:00:32,500 → 00:00:37,000</span><span class="dur">4.500 s</span></div>
+  <div class="screen"><div class="caption"><span style="font-size:18px;color:red">red big text</span><span style="font-size:28px;color:black"> and normal text</span></div></div>
+</li>
+<li class="sub" id="sub-3">
+  <div class="sub-head"><span class="sid">#3</span><span class="time">00:00:37,500 → 00:00:42,000</span><span class="dur">4.500 s</span></div>
+  <div class="screen"><div class="caption"><span style="font-size:28px;color:red">default size red</span><span style="font-size:28px;color:black">
+</span><span style="font-size:14px;color:black">default black small</span><span style="font-size:28px;color:black">
+plain default line</span></div></div>
+</li>
+<li class="sub" id="sub-4">
+  <div class="sub-head"><span class="sid">#4</span><span class="time">00:00:42,500 → 00:00:47,000</span><span class="dur">4.500 s</span></div>
+  <div class="screen"><div class="caption"><span style="font-size:18px;color:red">sub
+title</span><span style="font-size:28px;color:black"> tag spans lines,
+content newlines stay</span></div></div>
+</li>
+<li class="sub" id="sub-5">
+  <div class="sub-head"><span class="sid">#5</span><span class="time">00:00:47,500 → 00:00:52,000</span><span class="dur">4.500 s</span></div>
+  <div class="screen"><div class="caption"><span style="font-size:28px;color:black">第二块中文字幕，含全角标点：测试。</span></div></div>
+</li>
+</ol>
+</main>
+<footer>由 srt 字幕解释器（3号：时间平移与样式预览）生成 · 字号为预览映射值，非播放器实际渲染</footer>
+</body>
+</html>

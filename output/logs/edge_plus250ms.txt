@@ -1,0 +1,9 @@
+> build/srttool.exe sample_tags.srt --shift-ms 250 -o output/edge/sample_tags_plus250ms.srt
+exit=0
+
+输入: sample_tags.srt
+解析: 6 条字幕, 0 条语义警告
+平移: +0.250 s (+250 ms)
+时间范围: 00:00:01,250 -> 00:00:50,250
+已写出 SRT: output/edge/sample_tags_plus250ms.srt (6 条, 保留样式标签 raw)
+

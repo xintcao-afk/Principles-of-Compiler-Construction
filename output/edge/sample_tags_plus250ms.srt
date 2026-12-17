@@ -1,0 +1,27 @@
+0
+00:00:01,250 --> 00:00:25,250
+English subtitle by : Eduun
+
+1
+00:00:26,750 --> 00:00:30,250
+This line contains digits 2024 and colons : like this
+
+2
+00:00:30,750 --> 00:00:35,250
+<font=3,color=red>red big text</fc> and normal text
+
+3
+00:00:35,750 --> 00:00:40,250
+<color=red>default size red</fc>
+<font=2>default black small</fc>
+plain default line
+
+4
+00:00:40,750 --> 00:00:45,250
+<font=3,color=red>sub
+title</fc> tag spans lines,
+content newlines stay
+
+5
+00:00:45,750 --> 00:00:50,250
+第二块中文字幕，含全角标点：测试。

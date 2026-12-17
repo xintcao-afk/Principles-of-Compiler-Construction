@@ -1,0 +1,15 @@
+﻿=== compile 2026-12-17T15:18:55.0384367+08:00 ===
+g++: g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0
+MSYS/MinGW temp: C:\dsh-work\tmp\gcc
+
+> g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp shift.cpp main.cpp -o build\srttool.exe
+exit=0
+
+> g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp shift.cpp shift_test.cpp -o build\shifttest.exe
+exit=0
+
+> g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp parser_test.cpp -o build\parsertest.exe
+exit=0
+
+> g++ -std=c++17 -Wall -Wextra lexer.cpp -o build\lextest.exe
+exit=0

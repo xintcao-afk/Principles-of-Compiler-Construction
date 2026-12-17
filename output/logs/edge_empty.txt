@@ -1,0 +1,9 @@
+> build/srttool.exe output/edge/empty.srt --shift 2 -o output/edge/empty_out.srt --html output/edge/empty_out.html
+exit=0
+
+输入: output/edge/empty.srt
+解析: 0 条字幕, 0 条语义警告
+平移: +2.000 s (+2000 ms)
+已写出 SRT: output/edge/empty_out.srt (0 条, 保留样式标签 raw)
+已写出 HTML: output/edge/empty_out.html (3139 字节)
+

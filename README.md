@@ -1,6 +1,6 @@
 # SRT 字幕解释器 · 接口说明与现状（1号 → 全组）
 
-> 更新: 2026-12-15 ｜ 1号词法、2号语法已完成并验证，本文档是后续所有人的开工依据。
+> 更新: 2026-12-17 ｜ 1号词法、2号语法、3号平移/预览均已完成；4号运行验收已完成（100/100），详见第 11 节。
 > **改动约定：改 `common.h` 必须通知全组，不要各改各的副本。**
 
 ## 0. 文件清单
@@ -91,14 +91,14 @@ g++ -std=c++17 -Wall -DLEXER_NO_MAIN lexer.cpp parser.cpp parser_test.cpp -o par
 - 标签只有 `<i>`/`</ i>`/`</ I>`，**无** font/color 标签
 - 内容含冒号、数字、多行、全角标点（如"："）→ 词法全部正常
 
-## 7. 各人 TODO（基于现状）
+## 7. 各人分工与进度（基于现状）
 
 | 人 | 基于现状要做的 |
 |---|---|
 | 2号 | **已完成**：`parser.h` / `parser.cpp` / `parser_test.cpp`，`parse(tokens)` 产出 `ParseResult{subs, warnings}`；`Subt` 新增 `runs`/`raw`，见 `docs/` 与第 9 节 |
-| 3号 | 用 `Time::to_ms/from_ms` 写平移；srt 格式化写回；HTML 预览 |
-| 4号 | 把 `read_file_lines` 移进 IO 模块；串 `lex → 语法 → 平移 → 写回` 整链 |
-| 5号 | 报告词法小节素材在 `lexer_output.txt` + 本文第 2/6 节；大纲模板记得参考组里那份报告模板 doc |
+| 3号 | **已完成**：时间平移、SRT 写回、HTML 预览，见第 10 节 |
+| 4号 | **已完成**：串起整链并做独立验收，见第 11 节与 `docs/member4.md`；`read_file_lines` 暂未拆到 IO 模块（3号 `main.cpp` 可直接使用） |
+| 5号 | 报告词法小节素材在 `lexer_output.txt` + 本文第 2/6 节；4号测试材料见第 11 节与 `output/`；大纲模板记得参考组里那份报告模板 doc |
 
 ## 8. 词法文法（1号报告小节素材）
 
@@ -151,4 +151,14 @@ g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp shift.cpp shif
 ./srttool subtitle.srt --shift 2 -o subtitle_plus2.srt --html subtitle_plus2_preview.html
 ```
 
-- 未改动 `common.h` 及 1、2 号源码；`output/` 内含样例输出与运行日志，可直接给 4 号验收、5 号取报告素材。
+- 未改动 `common.h` 及 1、2 号源码；`output/` 内含样例输出与运行日志，已由 4 号验收，5 号可直接取报告素材。
+
+## 11. 4号交付：运行与测试（已完成）
+
+- 整链入口：`main.cpp` → `build/srttool.exe`；编译命令与可复跑步骤见 `docs/member4.md`。
+- 独立验收脚本：`tests/member4_acceptance.py`（Python 3.8+，仅标准库）；**100 项检查全部通过**。
+- 基线自测：`lextest` 6 个用例正常，`parsertest` 34/0，`shifttest` 68/0。
+- 主链验收：`sample_tags.srt` 6 条/0 警告、`subtitle.srt` 1309 条/90 警告；整体 `--shift 2` 后所有起止时间恰好 `+2000ms`，正文/SID/标签回读无丢失。
+- 需求验收：2 秒平移、多行正文、默认样式、跨行标签、SID21 时间倒挂警告、UTF-8 中文和中文路径均已验证。
+- 交付材料：`output/sample_tags_plus2.srt/.html`、`output/subtitle_plus2.srt`、`output/subtitle_plus2_preview.html`、`output/screenshots/` 4 张截图、`output/logs/`、`output/edge/`、`output/member4_test_summary.json`；详细说明见 `docs/member4.md`。
+- 本次未改动 `common.h`、1/2/3 号源码和内置自测；`read_file_lines` 仍保留在 `lexer.cpp`，未拆独立 IO 模块，原因与可选拆分方案见 `docs/member4.md` 第 7.3 节。

@@ -1,0 +1,90 @@
+> build/shifttest.exe
+exit=0
+
+===== 3号 自测: 时间平移 / SRT 写回 / HTML 预览 =====
+
+== T01 parse_shift_seconds ==
+[PASS] T01 '2' -> 2000
+[PASS] T01 '-1.5' -> -1500
+[PASS] T01 '+0.25' -> 250
+[PASS] T01 '0.0004' -> 0（舍）
+[PASS] T01 '0.0005' -> 1（入）
+[PASS] T01 '1.9999' -> 2000（进位）
+[PASS] T01 '0' -> 0
+[PASS] T01 非法写法全部拒绝且不改 out_ms
+[PASS] T01 超出上限拒绝
+
+== T02 毫秒域进位 / format_srt_time ==
+[PASS] T02 00:00:00,000 格式化
+[PASS] T02 01:02:03,004 格式化
+[PASS] T02 100 小时按实际位数
+[PASS] T02 59,999 + 1ms 进分
+[PASS] T02 59:59,500 + 2s 进时
+[PASS] T02 09:59:59,999 + 2s 进十位
+[PASS] T02 25:01:01,000 往返一致
+[PASS] T02 负毫秒不支持由平移层拦截（to_ms 单测略）
+
+== T03 平移基本语义 ==
+[PASS] T03 sample_tags 解析 6 块 0 警告
+[PASS] T03 原数组未被修改（首块仍 00:00:01,000）
+[PASS] T03 +2s 首块 00:00:03,000 --> 00:00:27,000
+[PASS] T03 +2s 末块 00:00:47,500 --> 00:00:52,000
+[PASS] T03 平移只改时间: sid/content/runs/raw 全不变
+[PASS] T03 -1s 首块恰好落在 00:00:00,000（边界合法）
+[PASS] T03 -1s 末块 00:00:44,500 --> 00:00:49,000
+[PASS] T03 +1:02:05 首块 01:02:06,000 --> 01:02:30,000
+
+== T04 平移错误与强异常安全 ==
+[PASS] T04 提前 1.001s 抛 ShiftError(SID 0)
+[PASS] T04 抛异常后原数组保持不变
+[PASS] T04 平移后超过 9999:59:59,999 抛 ShiftError(SID 0)
+[PASS] T04 步长本身超范围抛 ShiftError
+[PASS] T04 原始时间字段越界抛 ShiftError(SID 7)
+[PASS] T04 终点越过上限抛 ShiftError
+
+== T05 SRT 写回 ==
+[PASS] T05 首行是序号 0
+[PASS] T05 保留选做样式标签
+[PASS] T05 块间恰好一个空行
+[PASS] T05 末尾恰好一个换行
+[PASS] T05 写回再解析: 6 块 0 警告
+[PASS] T05 写回再解析: 时间/正文/runs/raw 全部一致（数据不丢）
+[PASS] T05 strip_tags: 无任何 < 标签残片
+[PASS] T05 strip_tags: 纯文本与 content 对应
+[PASS] T05 空字幕数组导出空串
+
+== T06 真实文件整链（1309 块）==
+[PASS] T06 真实文件解析 1309 块 / 90 警告
+[PASS] T06 写回再解析仍是 1309 块 / 90 警告
+[PASS] T06 每条字幕起止时间都精确 +2000ms
+[PASS] T06 每条字幕 sid/content/raw/runs 与原文一致
+[PASS] T06 平移后首块时间 00:00:03,000
+[PASS] T06 输出保留 <i> / </i> 斜体标签
+
+== T07 HTML 样式预览 ==
+[PASS] T07 完整 HTML 文档头
+[PASS] T07 标题做 HTML 转义
+[PASS] T07 页眉展示平移量与来源
+[PASS] T07 共 6 张字幕卡片
+[PASS] T07 译文区偏移后时间正确
+[PASS] T07 3号红: font-size:18px;color:red
+[PASS] T07 2号黑: font-size:14px;color:black
+[PASS] T07 省略字号默认 5 号红: font-size:28px;color:red
+[PASS] T07 普通文本默认 5 号黑（含前导换行）
+[PASS] T07 跨行标签文本正确拼接（sub\ntitle）
+[PASS] T07 正文换行保留为真实换行 + pre-wrap
+[PASS] T07 真实文件 1309 张卡片
+[PASS] T07 真实文件出现斜体 font-style:italic
+[PASS] T07 真实文件默认 5 号黑样式存在
+[PASS] T07 未平移页眉显示 未平移
+[PASS] T07 真实文件 HTML 体积合理(>200KB)
+  (真实文件 HTML 大小: 414484 字节)
+[PASS] T07 恶意正文被转义（无 <script>/<img> 注入）
+[PASS] T07 非法颜色回退 black
+[PASS] T07 斜体与字号同时生效
+[PASS] T07 标题注入被转义
+[PASS] T07 空字幕显示占位
+[PASS] T07 空数组也生成合法页面
+
+自测结束: 通过 68 项, 失败 0 项
+

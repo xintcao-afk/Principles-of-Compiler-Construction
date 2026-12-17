@@ -1,0 +1,5 @@
+> build/srttool.exe sample_tags.srt --shift abc -o output/edge/bad_shift.srt
+exit=2
+
+参数错误: --shift 不是合法秒数（示例: 2、-1.5、+0.25），或超出 ±9999:59:59,999 范围: [abc]
+

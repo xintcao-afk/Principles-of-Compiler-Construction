@@ -1,0 +1,38 @@
+> build/parsertest.exe output/sample_tags_plus2.srt
+exit=0
+
+文件 output/sample_tags_plus2.srt: 解析成功, 共 6 块, 0 条警告
+分段不变式(∑runs.text == content): 全部通过
+[0] SID 0  00:00:03,000 --> 00:00:27,000
+    content: "English subtitle by : Eduun"
+    runs(1):
+      (5号, black, 非斜体) "English subtitle by : Eduun"
+[1] SID 1  00:00:28,500 --> 00:00:32,000
+    content: "This line contains digits 2024 and colons : like this"
+    runs(1):
+      (5号, black, 非斜体) "This line contains digits 2024 and colons : like this"
+[2] SID 2  00:00:32,500 --> 00:00:37,000
+    content: "red big text and normal text"
+    runs(2):
+      (3号, red, 非斜体) "red big text"
+      (5号, black, 非斜体) " and normal text"
+    raw: "<font=3,color=red>red big text</fc> and normal text"
+[3] SID 3  00:00:37,500 --> 00:00:42,000
+    content: "default size red\ndefault black small\nplain default line"
+    runs(4):
+      (5号, red, 非斜体) "default size red"
+      (5号, black, 非斜体) "\n"
+      (2号, black, 非斜体) "default black small"
+      (5号, black, 非斜体) "\nplain default line"
+    raw: "<color=red>default size red</fc>\n<font=2>default black small</fc>\nplain default line"
+[4] SID 4  00:00:42,500 --> 00:00:47,000
+    content: "sub\ntitle tag spans lines,\ncontent newlines stay"
+    runs(2):
+      (3号, red, 非斜体) "sub\ntitle"
+      (5号, black, 非斜体) " tag spans lines,\ncontent newlines stay"
+    raw: "<font=3,color=red>sub\ntitle</fc> tag spans lines,\ncontent newlines stay"
+[5] SID 5  00:00:47,500 --> 00:00:52,000
+    content: "第二块中文字幕，含全角标点：测试。"
+    runs(1):
+      (5号, black, 非斜体) "第二块中文字幕，含全角标点：测试。"
+

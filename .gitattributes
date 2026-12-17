@@ -1,0 +1,5 @@
+# 4号验收产物：按程序约定用 LF 保存/检出，避免 Windows autocrlf 改写证据文件
+output/** text eol=lf
+
+# 截图保持二进制
+*.png binary

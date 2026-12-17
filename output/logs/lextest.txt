@@ -1,0 +1,58 @@
+> build/lextest.exe
+exit=0
+
+----- 用例1 正常字幕 -----
+SID (L1)	[0]
+TIME (L2)	[00:00:01,000]
+ARROW (L2)	[-->]
+TIME (L2)	[00:00:25,000]
+TEXT (L3)	[English subtitle by : Eduun]
+BLANK (L4)	[]
+SID (L5)	[1]
+TIME (L6)	[00:00:26,500]
+ARROW (L6)	[-->]
+TIME (L6)	[00:00:30,000]
+TEXT (L7)	[Second line]
+BLANK (L8)	[]
+SID (L9)	[2]
+TIME (L10)	[00:00:31,000]
+ARROW (L10)	[-->]
+TIME (L10)	[00:00:40,000]
+TEXT (L11)	[Third]
+END (L11)	[]
+
+----- 用例2 标签与多行正文 -----
+SID (L1)	[0]
+TIME (L2)	[00:00:01,000]
+ARROW (L2)	[-->]
+TIME (L2)	[00:00:25,000]
+TAG_OPEN (L3)	[font=3,color=red]
+TEXT (L5)	[sub
+title]
+TAG_CLOSE (L5)	[/fc]
+TEXT (L5)	[ plain]
+BLANK (L6)	[]
+END (L6)	[]
+
+----- 用例3 纯数字内容 -----
+SID (L1)	[0]
+TIME (L2)	[00:00:01,000]
+ARROW (L2)	[-->]
+TIME (L2)	[00:00:05,000]
+TEXT (L3)	[2024]
+BLANK (L4)	[]
+END (L4)	[]
+
+用例3b 序号行尾随空格: 通过 ✓ (SID [0])
+
+----- 用例4 末尾无空行 -----
+SID (L1)	[0]
+TIME (L2)	[00:00:01,000]
+ARROW (L2)	[-->]
+TIME (L2)	[00:00:05,000]
+TEXT (L3)	[no trailing blank]
+END (L3)	[]
+
+用例5 正确报错: L3 标签 '<' 未闭合(缺 '>')
+自测结束
+

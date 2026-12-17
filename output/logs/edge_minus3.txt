@@ -1,0 +1,7 @@
+> build/srttool.exe sample_tags.srt --shift -3 -o output/edge/should_not_exist.srt
+exit=1
+
+输入: sample_tags.srt
+解析: 6 条字幕, 0 条语义警告
+平移失败: SID 0: 平移后时间早于 00:00:00,000（提前量过大）
+

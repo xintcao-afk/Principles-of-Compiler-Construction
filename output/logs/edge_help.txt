@@ -1,0 +1,28 @@
+> build/srttool.exe --help
+exit=0
+
+SRT 字幕解释器 · 整链工具（词法 -> 语法 -> 时间平移 -> SRT/HTML 输出）
+
+用法:
+  srttool <输入.srt> [选项]
+
+选项:
+  -s, --shift <秒>      整体平移秒数：正数延后、负数提前，可带小数（如 2、-1.5）
+      --shift-ms <毫秒> 以整数毫秒指定平移量（与 --shift 二选一）
+  -o, --out <文件>      写回 SRT 文件（默认保留样式标签，写 2 号规范化后的 raw）
+      --strip-tags      写回 SRT 时去掉全部样式标签（只输出纯文本 content）
+      --html <文件>     生成独立 HTML 样式预览
+      --title <标题>    HTML 页面标题（默认取输入文件名，支持中文）
+  -q, --quiet           不打印语义警告明细（仍会打印警告总数）
+  -h, --help            显示本帮助
+
+说明:
+  - 至少要指定 -o 或 --html 之一；可同时指定。
+  - 平移只改每条字幕的起止时间，正文、标签、序号原样保留。
+  - 平移后出现负时间或超过 9999:59:59,999 时整体报错退出，不写出半成品。
+
+示例:
+  srttool sample_tags.srt --shift 2 -o sample_tags_plus2.srt --html sample_tags_plus2.html
+  srttool subtitle.srt --shift 2 -o subtitle_plus2.srt --html subtitle_preview.html
+  srttool subtitle.srt --shift -1.5 -o subtitle_minus1.5.srt
+

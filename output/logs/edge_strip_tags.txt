@@ -1,0 +1,9 @@
+> build/srttool.exe sample_tags.srt --strip-tags -o output/edge/sample_tags_plain.srt
+exit=0
+
+输入: sample_tags.srt
+解析: 6 条字幕, 0 条语义警告
+平移: 未平移
+时间范围: 00:00:01,000 -> 00:00:50,000
+已写出 SRT: output/edge/sample_tags_plain.srt (6 条, 纯文本/去标签)
+

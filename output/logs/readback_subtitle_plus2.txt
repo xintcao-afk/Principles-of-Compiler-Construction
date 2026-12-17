@@ -1,0 +1,20 @@
+> build/parsertest.exe output/subtitle_plus2.srt
+exit=0
+
+文件 output/subtitle_plus2.srt: 解析成功, 共 1309 块, 90 条警告
+分段不变式(∑runs.text == content): 全部通过
+[0] SID 0  00:00:03,000 --> 00:00:27,000
+    content: "English subtitle by : Eduun"
+    runs(1):
+      (5号, black, 非斜体) "English subtitle by : Eduun"
+...
+[1308] SID 1308  01:54:04,900 --> 01:54:06,900
+    content: "...the ellipse, governs the movement \nof the planets."
+    runs(1):
+      (5号, black, 非斜体) "...the ellipse, governs the movement \nof the planets."
+警告分类: 时间倒挂=1 孤立闭斜体=82 未闭合斜体=7 其他=0
+前 3 条警告:
+  L102 SID 21: 结束时间 00:01:23,400 不晚于开始时间 00:56:57,400
+  L127 斜体标签 <i> 未闭合（缺少 </i>），已自动闭合到字幕块末尾
+  L181 多余的斜体闭合标签 </i>，已忽略
+

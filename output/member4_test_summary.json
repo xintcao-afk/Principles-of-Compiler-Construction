@@ -1,0 +1,511 @@
+{
+  "generated_at": "2026-12-17T15:23:35+08:00",
+  "root": ".",
+  "python": "3.14.4",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "total": 100,
+  "passed": 100,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "B1 lextest 退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "B1 lextest 用例 3b 通过（序号行尾随空格）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "B1 lextest 用例 5 正确报错（未闭合 '<'）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "B1 lextest 文本无失败标记",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "B2 parsertest 退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "B2 parsertest 34 项全过",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "B2 parsertest PASS 行数=34 且无 FAIL",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "B3 shifttest 退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "B3 shifttest 68 项全过",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "B3 shifttest PASS 行数=68 且无 FAIL",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "M1 sample_tags +2s 退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "M1 sample_tags 解析 6 条/0 警告",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "M1 sample_tags 平移 +2000ms",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "M1 sample_tags 时间范围 03,000 -> 52,000",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "M1 sample_tags 日志无语义警告",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "M2 subtitle +2s 退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "M2 subtitle 解析 1309 条/90 警告",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "M2 subtitle 平移 +2000ms",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "M2 subtitle 时间范围 03,000 -> 01:54:06,900",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "M2 subtitle 打印 90 条警告明细",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "R1 回读 sample 退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "R1 回读 sample 6 块/0 警告",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "R1 回读 sample 分段不变量通过",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "R2 回读 subtitle 退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "R2 回读 subtitle 1309 块/90 警告",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "R2 回读 subtitle 分段不变量通过",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S1 sample_tags 块数一致",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S1 sample_tags SID 序列一致",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S1 sample_tags 每条起止时间恰好 +2000ms",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S1 sample_tags 去标签正文逐块一致",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S2 subtitle 块数一致",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S2 subtitle SID 序列一致",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S2 subtitle 每条起止时间恰好 +2000ms",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S2 subtitle 去标签正文逐块一致",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S1 sample 首块 = 03,000 → 27,000",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S1 sample 末块终点 = 52,000",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S2 subtitle 首块起点 = 03,000",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S2 subtitle 末块终点 = 01:54:06,900",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S2 SID21 时间倒挂仍保留",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3 sample 为合法 UTF-8 无 BOM",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3 sample 使用 LF 换行",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S3 sample 文件末尾恰好一个换行",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S4 subtitle 为合法 UTF-8 无 BOM",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S4 subtitle 使用 LF 换行",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S4 subtitle 文件末尾恰好一个换行",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "S5 sample 写回标签规范化",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H1 sample HTML 6 张卡片",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H1 sample HTML 页眉（条数/范围/平移/来源）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H1 sample HTML 标题/页名",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H1 HTML 使用 pre-wrap 保留空格换行",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H2 SID0 默认 5号/黑/非斜体",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H3 SID2 先 18px 红，再 28px 默认黑",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H4 SID3 缺 font 用 5号、缺 color 用黑色",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H5 SID4 跨行标签：sub/title 两行 18px 红",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H5 SID4 页面不显示标签文本",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H6 SID5 中文与全角标点无乱码",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H7 sample 全页无原始标签文本",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H8 subtitle HTML 1309 张卡片",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H8 subtitle HTML 页眉（条数/范围/平移/来源）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H9 SID21 显示时间倒挂红色提示",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H10 SID26 未闭合斜体自动闭合到块尾",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H11 SID1030 完整斜体正常渲染",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "H12 subtitle 全页无原始 i 标签文本",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E1 --shift -0.5 退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E1 提前 0.5s 生效且正文不变",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E2 --shift -3 退出码 1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E2 报平移失败且指向 SID 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E2 不产生半成品输出",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E3 --strip-tags 退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E3 输出不含 '<' 标签字符",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E3 去标签正文与原 content 一致",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E4 --shift-ms 250 退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E4 每块起止时间 +250ms",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E4 首块 = 01,250 → 25,250",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E5 --shift abc 退出码 2",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E5 参数错误信息",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E5 不产生输出文件",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E6 --shift 与 --shift-ms 同用退出码 2",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E6 给出互斥错误",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E6 不产生输出文件",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E7 缺 -o/--html 退出码 2",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E7 提示至少指定输出",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E8 --help 退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E8 打印用法",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E9 输入不存在退出码 1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E9 报读取失败",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E9 不产生输出文件",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E10 结构错误退出码 1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E10 报语法错误并给出第 1 行",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E10 不产生输出文件",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E11 词法错误退出码 1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E11 报词法错误并给出第 3 行",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E11 不产生输出文件",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E12 中文路径/标题退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E12 中文标题与来源名无乱码",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E12 中文输入内容与 +2s 正常",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E13 空输入退出码 0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E13 空输入产 0 条字幕",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E13 空 SRT 为 0 字节",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "E13 空 HTML 合法且 0 张卡片",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

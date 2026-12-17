@@ -1,0 +1,5 @@
+> build/srttool.exe output/edge/bad_start.srt --shift 2 -o output/edge/bad_start_out.srt
+exit=1
+
+语法错误: 第 1 行: 期望字幕块开头 SID，实际是 TIME [00:00:01,000]
+

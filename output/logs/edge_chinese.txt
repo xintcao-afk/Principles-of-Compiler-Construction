@@ -1,0 +1,10 @@
+> build/srttool.exe output/edge/中文样例.srt --shift 2 --title 选做样例 · 整体延后 2 秒 -o output/edge/中文输出.srt --html output/edge/中文预览.html
+exit=0
+
+输入: output/edge/中文样例.srt
+解析: 6 条字幕, 0 条语义警告
+平移: +2.000 s (+2000 ms)
+时间范围: 00:00:03,000 -> 00:00:52,000
+已写出 SRT: output/edge/中文输出.srt (6 条, 保留样式标签 raw)
+已写出 HTML: output/edge/中文预览.html (5450 字节)
+
