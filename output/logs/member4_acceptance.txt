@@ -1,12 +1,12 @@
 4号成员独立验收输出
-生成时间: 2026-12-17T15:28:02+08:00
-Python: 3.14.4  平台: Windows-11-10.0.26200-SP0
+生成时间: 2026-12-20T19:29:51
+语言: C++17  编译器: GCC 16.2.0  平台: Windows
 检查项: 100  通过: 100  失败: 0
 
 == 基线自测 ==
 [PASS] B1 lextest 退出码 0
 [PASS] B1 lextest 用例 3b 通过（序号行尾随空格）
-[PASS] B1 lextest 用例 5 正确报错（未闭合 '<'）
+[PASS] B1 lextest 用例 5 通过（正文小于号与标签并存）
 [PASS] B1 lextest 文本无失败标记
 [PASS] B2 parsertest 退出码 0
 [PASS] B2 parsertest 34 项全过

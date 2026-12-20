@@ -1,6 +1,6 @@
 # SRT 字幕解释器 · 接口说明与现状（1号 → 全组）
 
-> 更新: 2026-12-17 ｜ 1号词法、2号语法、3号平移/预览均已完成；4号运行验收已完成（100/100），详见第 11 节。
+> 更新: 2026-12-20 ｜ 1号词法、2号语法、3号平移/预览均已完成；4号运行验收已完成（100/100，独立验收程序已改为 C++17），详见第 11 节。
 > **改动约定：改 `common.h` 必须通知全组，不要各改各的副本。**
 
 ## 0. 文件清单
@@ -156,7 +156,7 @@ g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp shift.cpp shif
 ## 11. 4号交付：运行与测试（已完成）
 
 - 整链入口：`main.cpp` → `build/srttool.exe`；编译命令与可复跑步骤见 `docs/member4.md`。
-- 独立验收脚本：`tests/member4_acceptance.py`（Python 3.8+，仅标准库）；**100 项检查全部通过**。
+- 独立验收程序：`tests/member4_acceptance.cpp`（C++17，无第三方依赖）；**100 项检查全部通过**。编译与运行命令见 `docs/member4.md`。
 - 基线自测：`lextest` 6 个用例正常，`parsertest` 34/0，`shifttest` 68/0。
 - 主链验收：`sample_tags.srt` 6 条/0 警告、`subtitle.srt` 1309 条/90 警告；整体 `--shift 2` 后所有起止时间恰好 `+2000ms`，正文/SID/标签回读无丢失。
 - 需求验收：2 秒平移、多行正文、默认样式、跨行标签、SID21 时间倒挂警告、UTF-8 中文和中文路径均已验证。

@@ -2,9 +2,9 @@
 
 > 对应分工：**4号 —— 运行与测试**
 > 负责：按命令运行完整程序，验证整体推迟 2 秒、多行正文、默认样式和跨行标签；把报错发给对应负责人；把平移前后的字幕、预览截图和测试结果交给 5 号。
-> 基线：main 分支 `a3dacc6`（3号交付）
-> 测试日期：2026-12-17
-> **结论：独立验收脚本 100/100 通过；未发现 1/2/3 号代码缺陷；未改动 `common.h` 及 1/2/3 号源码。**
+> 基线：main 分支 `79e1624`（含正文小于号修复）
+> 测试日期：2026-12-20
+> **结论：C++17 独立验收程序 100/100 通过；未发现 1/2/3 号代码缺陷；未改动 `common.h` 及 1/2/3 号源码。**
 
 ## 0. 交付物
 
@@ -17,9 +17,9 @@
 | `output/screenshots/` | 4 张预览截图（见第 8 节） |
 | `output/logs/` | 编译、基线自测、主链运行、回读和边界用例日志 |
 | `output/edge/` | 边界用例产物和临时输入（中文样例、空文件、坏结构样例等） |
-| `output/member4_test_summary.json` | 独立验收脚本的机器可读结果（100 项） |
-| `output/logs/member4_acceptance.txt` | 独立验收脚本的文本汇总 |
-| `tests/member4_acceptance.py` | 4 号独立验收脚本（仅用 Python 标准库） |
+| `output/member4_test_summary.json` | 独立验收程序的机器可读结果（100 项） |
+| `output/logs/member4_acceptance.txt` | 独立验收程序的文本汇总 |
+| `tests/member4_acceptance.cpp` | 4 号独立验收程序（C++17，无第三方依赖） |
 | `docs/member4.md` | 本文档 |
 
 平移前的原件是仓库根目录的 `sample_tags.srt` 和 `subtitle.srt`，本次测试没有修改它们。
@@ -33,10 +33,10 @@
 | C++ 标准 | C++17 |
 | 浏览器 | Microsoft Edge 159.0.4402.55（无头模式截图） |
 | 截图工具 | `puppeteer-core 26.2.0` + 系统 Edge |
-| 独立验收脚本 | Python 3.14.4（仅标准库） |
-| 本地基线提交 | `a3dacc6` |
+| 独立验收程序 | C++17，与主程序同用 MinGW g++ 16.2.0 编译 |
+| 本地基线提交 | `79e1624` |
 
-本次实测走的是 g++ 这条编译路线；仓库里给 MSVC 的 `/utf-8`、`/EHsc` 命令本次没有在 MSVC 上复跑。
+本次实测走的是 g++ 这条编译路线；仓库里给 MSVC 的 `/utf-8`、`/EHsc` 命令本次没有在 MSVC 上复跑。独立验收程序同样使用 C++17 实现。
 
 ### 1.1 本机环境问题（非项目代码缺陷）
 
@@ -46,7 +46,7 @@
 - 通过一个 ASCII 路径的目录联接访问仓库，例如 `mklink /J C:\work <仓库路径>`；
 - 重新打开命令行，让 `PATH` 指向工具链的 `bin` 目录。
 
-处理后四个程序均编译成功，编译输出 `-Wall -Wextra` 没有 warning。运行编译出的 exe 时，需要保证 MinGW 的 `bin` 在 `PATH` 中（动态链接库依赖）；正式命令行测试和中文输入/输出路径测试均通过。
+处理后四个入口程序和验收程序均编译成功，编译输出 `-Wall -Wextra` 没有 warning。运行编译出的 exe 时，需要保证 MinGW 的 `bin` 在 `PATH` 中（动态链接库依赖）；正式命令行测试和中文输入/输出路径测试均通过。
 
 ## 2. 编译
 
@@ -57,6 +57,7 @@ g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp shift.cpp main
 g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp shift.cpp shift_test.cpp -o build/shifttest.exe
 g++ -std=c++17 -Wall -Wextra -DLEXER_NO_MAIN lexer.cpp parser.cpp parser_test.cpp -o build/parsertest.exe
 g++ -std=c++17 -Wall -Wextra lexer.cpp -o build/lextest.exe
+g++ -std=c++17 -Wall -Wextra tests/member4_acceptance.cpp -o build/member4_acceptance.exe
 ```
 
 要点：
@@ -64,9 +65,9 @@ g++ -std=c++17 -Wall -Wextra lexer.cpp -o build/lextest.exe
 - 与 1、2 号联编必须带 `-DLEXER_NO_MAIN`，否则 `lexer.cpp` 自带的 `main` 会与测试/主程序的 `main` 重定义；
 - `main.cpp`、`parser_test.cpp`、`shift_test.cpp` 各有独立 `main`，一次只能选一个与 `lexer.cpp parser.cpp shift.cpp` 链接；
 - `main.cpp` 里的 `common.h` 必须放在 `<windows.h>` 之前（Windows 的 `TEXT` 宏会破坏 `TokenType::TEXT`），现有源码已满足；
-- 四个 exe 均编译成功，日志见 `output/logs/compile_gcc.txt`。
+- 四个入口 exe 与验收程序均编译成功，日志见 `output/logs/compile_gcc.txt`。
 
-MSVC 的对应命令见 3 号文档：`/std:c++17 /EHsc /utf-8 /DLEXER_NO_MAIN`，本次未复跑。
+MSVC 的对应命令见 3 号文档：`/std:c++17 /EHsc /utf-8 /DLEXER_NO_MAIN`，本次未复跑；验收程序编译时加 `/std:c++17 /EHsc /utf-8` 即可，不需要 `-DLEXER_NO_MAIN`。
 
 ## 3. 复跑命令
 
@@ -83,13 +84,14 @@ build\srttool.exe subtitle.srt --shift 2 -o output\subtitle_plus2.srt --html out
 
 Windows 传统控制台如果中文显示乱码，先执行 `chcp 65001 >nul` 切到 UTF-8；程序写出的日志和 HTML 都是 UTF-8，建议用 VS Code 或支持 UTF-8 的编辑器查看。
 
-然后再跑独立验收脚本（会重新生成自测/主链/边界日志，并重做主链产物）：
+然后再跑独立验收程序（会重新生成自测/主链/边界日志，并重做主链产物）：
 
 ```bat
-python tests\member4_acceptance.py
+g++ -std=c++17 -Wall -Wextra tests\member4_acceptance.cpp -o build\member4_acceptance.exe
+build\member4_acceptance.exe
 ```
 
-脚本要求已经编译出 `build/` 下的四个 exe；它会在仓库根目录运行程序，并生成或覆盖 `output/logs/`、`output/edge/`、`output/sample_tags_plus2.*`、`output/subtitle_plus2.*`、`output/member4_test_summary.json`。
+程序要求已经编译出 `build/` 下的四个入口 exe 和 `build\member4_acceptance.exe`；它会在仓库根目录运行被验收程序，并生成或覆盖 `output/logs/`、`output/edge/`、`output/sample_tags_plus2.*`、`output/subtitle_plus2.*`、`output/member4_test_summary.json`。
 
 ## 4. 结果总览
 
@@ -97,13 +99,13 @@ python tests\member4_acceptance.py
 
 | 程序 | 结果 |
 |---|---|
-| `lextest.exe`（无参数） | 6 个用例全部正常；用例 3b 显示“通过”，用例 5 显示“正确报错” |
+| `lextest.exe`（无参数） | 6 个用例全部正常；用例 3b 显示“通过”，用例 5 显示“正文小于号: 通过” |
 | `parsertest.exe`（无参数） | 通过 34 项，失败 0 项 |
 | `shifttest.exe`（无参数） | 通过 68 项，失败 0 项 |
 
 `lextest.exe` 是打印式自测，即使用例失败也可能返回 0，因此验收时看的是文本，而不是只看退出码。
 
-### 4.2 独立验收脚本
+### 4.2 独立验收程序
 
 | 类别 | 检查项 |
 |---|---:|
@@ -117,7 +119,7 @@ python tests\member4_acceptance.py
 
 - 完整逐项输出：`output/logs/member4_acceptance.txt`
 - 机器可读结果：`output/member4_test_summary.json`
-- 独立脚本：`tests/member4_acceptance.py`
+- 独立程序：`tests/member4_acceptance.cpp`
 
 ## 5. 需求验收：V1–V8
 
@@ -126,13 +128,13 @@ python tests\member4_acceptance.py
 | V1 | 整体延后 2 秒（样例） | 6 条/0 警告；`+2.000 s (+2000 ms)`；首块 `00:00:03,000 → 00:00:27,000`，末块终点 `00:00:52,000`；6 块起止全部恰好 `+2000ms`；HTML 6 张卡片、页眉显示平移量 | `run_sample_plus2.txt`、`sample_tags_plus2.srt`、`sample_tags_plus2.html`、`sample_tags_plus2.png` |
 | V2 | 整体延后 2 秒（真实） | 1309 条/90 警告；范围 `00:00:03,000 → 01:54:06,900`；1309 条起止全部恰好 `+2000ms`；HTML 1309 张卡片、页眉同范围 | `run_subtitle_plus2.txt`、`subtitle_plus2.srt`、`subtitle_plus2_preview.html`、`subtitle_plus2_header.png` |
 | V3 | 多行正文与空格 | 样例 SID3 三行正文、SID4 的 `sub`/`title` 两行都在；行序和空格保留；HTML 用 `white-space: pre-wrap` 按行显示，没有挤成一行 | 两份样例 SRT 对照、`sample_tags_plus2.html`、`sample_tags_plus2.png` |
-| V4 | 默认样式 | SID0/1/5 为默认 5 号（HTML 28px）、黑色、非斜体；SID3 省略 font 时为 5 号红字，省略 color 时为 2 号黑字；SID2 为 3 号红字后接默认样式 | `sample_tags_plus2.html`、`sample_tags_plus2.png`、独立脚本 H2/H3/H4 |
-| V5 | 跨行标签 | SID4 的 `<font=3,` 与 `color=red>` 分两行输入，解析后 `sub`/`title` 两行均为 3 号红字（18px）；页面不出现 `<font...>` 标签文本；SRT 写回标签规范化为一行，正文换行保留 | `sample_tags_plus2.srt`、`sample_tags_plus2.html`、`sample_tags_plus2.png`、独立脚本 H5 |
+| V4 | 默认样式 | SID0/1/5 为默认 5 号（HTML 28px）、黑色、非斜体；SID3 省略 font 时为 5 号红字，省略 color 时为 2 号黑字；SID2 为 3 号红字后接默认样式 | `sample_tags_plus2.html`、`sample_tags_plus2.png`、独立程序 H2/H3/H4 |
+| V5 | 跨行标签 | SID4 的 `<font=3,` 与 `color=red>` 分两行输入，解析后 `sub`/`title` 两行均为 3 号红字（18px）；页面不出现 `<font...>` 标签文本；SRT 写回标签规范化为一行，正文换行保留 | `sample_tags_plus2.srt`、`sample_tags_plus2.html`、`sample_tags_plus2.png`、独立程序 H5 |
 | V6 | 真实字幕的容错与斜体 | SID21 保留时间倒挂并显示红色“结束时间不晚于开始时间”，程序不中断；SID26 的未闭合 `<i>` 自动闭合到块尾；SID1030 的完整 `<i>...</i>` 显示为斜体；警告共 90 条 = 1 条时间倒挂 + 82 条孤立闭合斜体 + 7 条未闭合斜体 | `run_subtitle_plus2.txt`、`parsertest subtitle.srt`、`subtitle_sid21_warning.png`、`subtitle_italic_sid1030.png` |
 | V7 | UTF-8 与中文 | SID5 中文全角标点正常；中文输入文件名、中文 `--title`、中文输出路径均正常，HTML 标题、页眉来源名无乱码 | `sample_tags_plus2.srt`、`sample_tags_plus2.html`、`sample_tags_plus2.png`、`edge_chinese.txt`、`output/edge/中文预览.html` |
-| V8 | 回读无数据丢失 | 平移后 SRT 再经 `parsertest` 回读：样例 6 块/0 警告，真实字幕 1309 块/90 警告；`runs` 拼接仍等于 `content`；逐块 `begin/end`、SID、正文/标签数据核对一致 | `readback_sample_plus2.txt`、`readback_subtitle_plus2.txt`、独立脚本 S1–S5/H 系列 |
+| V8 | 回读无数据丢失 | 平移后 SRT 再经 `parsertest` 回读：样例 6 块/0 警告，真实字幕 1309 块/90 警告；`runs` 拼接仍等于 `content`；逐块 `begin/end`、SID、正文/标签数据核对一致 | `readback_sample_plus2.txt`、`readback_subtitle_plus2.txt`、独立程序 S1–S5/H 系列 |
 
-额外核对（独立脚本完成，不依赖 1/2/3 号自测）：
+额外核对（独立程序完成，不依赖 1/2/3 号自测）：
 
 - 两份输出 SRT 都是 UTF-8 无 BOM、LF 换行、文件末尾恰好一个换行；
 - 真实字幕的 SID21 倒挂仍保留，没有被“修正常”；
@@ -157,7 +159,7 @@ python tests\member4_acceptance.py
 | E12 | 中文输入文件名 + 中文 `--title` + 中文输出路径 | 退出码 0；HTML `<title>`/`<h1>` 与来源名正确，中文正文正常，无替换字符 |
 | E13 | 空输入文件 | 退出码 0；解析 0 条字幕；生成 0 字节 SRT 和 0 张卡片的合法 HTML |
 
-失败用例的输入和日志已保留在 `output/edge/` 与 `output/logs/edge_*.txt`，可以按脚本重新复跑。结论：语义警告按既定策略不中断；结构/词法/平移/参数/IO 错误按退出码约定返回；失败路径不写出半成品。
+失败用例的输入和日志已保留在 `output/edge/` 与 `output/logs/edge_*.txt`，可以重新运行验收程序复跑。结论：语义警告按既定策略不中断；结构/词法/平移/参数/IO 错误按退出码约定返回；失败路径不写出半成品。
 
 ## 7. 问题清单与处理
 
@@ -208,7 +210,7 @@ README 第 7 节原先写 4 号“把 `read_file_lines` 移进 IO 模块”，3 
 - 预览：`output/sample_tags_plus2.html`、`output/subtitle_plus2_preview.html`；
 - 截图：第 8 节的 4 张；
 - 日志：`output/logs/`；机器结果：`output/member4_test_summary.json`；
-- 说明：本文档；复跑脚本：`tests/member4_acceptance.py`。
+- 说明：本文档；复跑程序：`tests/member4_acceptance.cpp`。
 
 ### 9.3 建议的报告图表
 
@@ -224,12 +226,13 @@ README 第 7 节原先写 4 号“把 `read_file_lines` 移进 IO 模块”，3 
 - HTML 字号是预览映射值（1–7 号对应 12/14/18/22/28/36/48px），不等同播放器实际字号；
 - SRT 写回固定 UTF-8 无 BOM + LF；源真实字幕是 CRLF，这是 3 号文档写明的规范化行为；
 - SID 按原序号写出，不重排；`--shift` 平移失败时整批不写回，不自动裁剪负时间字幕；
-- 独立验收脚本需要 Python 3.8+ 和已编译的 `build/` 程序；它不替代 1/2/3 号内置自测，而是独立的生成物黑盒核对；
-- `output/member4_test_summary.json` 每次运行脚本都会更新生成时间，这是正常现象。
+- 独立验收程序需要 C++17 编译器和已编译的 `build/` 程序；它不替代 1/2/3 号内置自测，而是独立的生成物黑盒核对；程序本身不依赖第三方库；
+- `output/member4_test_summary.json` 每次运行验收程序都会更新生成时间，这是正常现象。
 
 ## 11. 本次变更记录
 
-- 新增：`tests/member4_acceptance.py`（独立验收脚本）；
+- 新增：`tests/member4_acceptance.cpp`（C++17 独立验收程序）；
+- 删除：旧的独立验收脚本（已由 C++17 程序替代）；
 - 新增：`docs/member4.md`（本文档）；
 - 新增：`.gitattributes`（`output/**` 按 LF 保存/检出，`*.png` 保持二进制）；
 - 新增：`output/` 下平移后字幕、HTML 预览、4 张截图、日志、边界用例产物和测试汇总；

@@ -1,8 +1,9 @@
 {
-  "generated_at": "2026-12-17T15:28:02+08:00",
+  "generated_at": "2026-12-20T19:29:51",
   "root": ".",
-  "python": "3.14.4",
-  "platform": "Windows-11-10.0.26200-SP0",
+  "language": "C++17",
+  "compiler": "GCC 16.2.0",
+  "platform": "Windows",
   "total": 100,
   "passed": 100,
   "failed": 0,
@@ -18,7 +19,7 @@
       "detail": ""
     },
     {
-      "name": "B1 lextest 用例 5 正确报错（未闭合 '<'）",
+      "name": "B1 lextest 用例 5 通过（正文小于号与标签并存）",
       "status": "PASS",
       "detail": ""
     },
