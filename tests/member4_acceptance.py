@@ -175,8 +175,8 @@ def main():
         text[-500:],
     )
     c.check(
-        "B1 lextest 用例 5 正确报错（未闭合 '<'）",
-        "用例5 正确报错" in text,
+        "B1 lextest 用例 5 通过（正文小于号与标签并存）",
+        "用例5 正文小于号: 通过" in text,
         text[-500:],
     )
     c.check(
@@ -514,7 +514,7 @@ def main():
     c.check("E10 不产生输出文件", not bad_start_out.exists())
 
     unclosed = EDGE / "unclosed_tag.srt"
-    write_text_lf(unclosed, "0\n00:00:01,000 --> 00:00:05,000\na < b\n")
+    write_text_lf(unclosed, "0\n00:00:01,000 --> 00:00:05,000\n<font=3\n")
     unclosed_out = EDGE / "unclosed_tag_out.srt"
     if unclosed_out.exists():
         unclosed_out.unlink()
