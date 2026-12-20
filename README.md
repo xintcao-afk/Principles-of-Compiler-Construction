@@ -56,7 +56,7 @@ g++ -std=c++17 -Wall -DLEXER_NO_MAIN lexer.cpp parser.cpp parser_test.cpp -o par
 ## 3. 模块边界（已定）
 
 - **谁读文件**：`read_file_lines(path)` 已实现（去 `\r`、去 UTF-8 BOM、容忍末尾无换行）。定义现在在 `lexer.cpp` 里，**集成时移给 4号** 的 IO 模块。词法器只收 `vector<string>`。
-- **错误策略**：非法输入抛 `LexError{line, msg}`（如 `<` 未闭合）。当前策略 = **报错终止**。要改成"跳过降级"需全组同步。
+- **错误策略**：普通 `<` 保留在正文中。以 `font=` 或 `color=` 开头的标签写到字幕块结尾仍缺少 `>` 时，抛 `LexError{line, msg}` 并终止。
 
 ## 4. time / Subt 结构（建议稿，2号/3号看）
 
@@ -107,8 +107,8 @@ g++ -std=c++17 -Wall -DLEXER_NO_MAIN lexer.cpp parser.cpp parser_test.cpp -o par
 <TIME>   → 两位数字 : 两位数字 : 两位数字 , 三位数字
 <ARROW>  → "-->"                       （两侧允许空白）
 <BLANK>  → 空行
-<TEXT>   → 除 '<' 外的任意字符序列     （空格换行有效）
-<TAG>    → '<' 标签体 '>'              （跨行; 体内空格换行无效）
+<TEXT>   → 非标签的任意字符序列       （空格换行有效，普通 '<' 保留）
+<TAG>    → '<' 标签体 '>'              （可在同一字幕块内跨行，标签体忽略空白）
 ```
 
 三条核心设计（报告可直接引用）：

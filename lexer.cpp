@@ -9,7 +9,7 @@
 //   2. 内容区逐字符扫描: 正文原样保留空格换行;
 //      标签体(<font=.., color=..> 与 </fc>)内的空格换行全部丢弃, 标签可跨行;
 //   3. 词法层只认"形状", 不做语义校验(时间范围 00-59 等归语义层);
-//   4. 出错即抛 LexError(带行号), 当前策略 = 报错终止。
+//   4. 普通 '<' 保留在正文中；字号/颜色标签缺少 '>' 时报告词法错误。
 // ============================================================
 
 #include <cctype>
@@ -49,6 +49,42 @@ static bool is_time_line(const std::string& s) {
     i += 3;
     while (i < s.size() && isspace(static_cast<unsigned char>(s[i]))) ++i;
     return match_time(s, i);
+}
+
+// 试读标签，只在匹配成功时移动正文扫描位置。空行和下一个 '<' 结束试读。
+static bool read_tag(const std::vector<std::string>& lines, size_t& line,
+                     size_t& column, std::string& body) {
+    std::string lower;
+    const size_t first = column + 1;
+    const bool starts_inline = first < lines[line].size() &&
+        !isspace(static_cast<unsigned char>(lines[line][first]));
+    for (size_t row = line, pos = first; row < lines.size(); ++row, pos = 0) {
+        if (row != line && is_blank_line(lines[row])) break;
+        for (; pos < lines[row].size(); ++pos) {
+            const char c = lines[row][pos];
+            if (c == '<') return false;
+            if (c == '>') {
+                const size_t equal = lower.find('=');
+                // 紧跟 '<' 的未知属性名也交给语义层，以保留其告警行为。
+                const bool unknown_attribute = starts_inline && equal != std::string::npos &&
+                    equal > 0 && (isalpha(static_cast<unsigned char>(lower[0])) || lower[0] == '_') &&
+                    lower.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-", 0) == equal;
+                if (lower != "i" && lower != "/i" && lower != "/fc" &&
+                    lower.compare(0, 5, "font=") != 0 && lower.compare(0, 6, "color=") != 0 &&
+                    !unknown_attribute) return false;
+                line = row;
+                column = pos + 1;
+                return true;
+            }
+            if (!isspace(static_cast<unsigned char>(c))) {
+                body += c;
+                lower += static_cast<char>(tolower(static_cast<unsigned char>(c)));
+            }
+        }
+    }
+    if (lower.compare(0, 5, "font=") == 0 || lower.compare(0, 6, "color=") == 0)
+        throw LexError{static_cast<int>(line) + 1, "标签 '<' 未闭合(缺 '>')"};
+    return false;
 }
 
 // ---------- 词法分析主函数 ----------
@@ -109,43 +145,19 @@ std::vector<Token> lex(const std::vector<std::string>& lines) {
             while (!line_done) {
                 if (j >= s.size()) { line_done = true; break; }
                 char c = s[j];
-                if (c != '<') {               // 普通正文: 原样累积(空格有效)
+                std::string body;
+                if (c != '<' || !read_tag(lines, i, j, body)) {
                     buf += c;
                     ++j;
                     continue;
                 }
-                // 碰到 '<': 先交出已累积的正文
+                // 确认为标签：先交出已累积的正文，再发送去空白后的标签体。
                 if (!buf.empty()) {
                     emit(TokenType::TEXT, buf, ln2);
                     buf.clear();
                 }
-                // 统一扫描标签体: 吞到 '>', 可跨行, 体内空格换行全部丢弃;
-                // 体首带 '/' 即闭合标签(如 </fc>, 甚至可写成 </f 换行 c>)
-                std::string body;
-                bool closed = false;
-                int tag_line = ln2;
-                size_t si = i, sj = j + 1;
-                while (si < n) {
-                    for (; sj < lines[si].size(); ++sj) {
-                        char t = lines[si][sj];
-                        if (t == '>') { closed = true; break; }
-                        if (!isspace(static_cast<unsigned char>(t))) body += t;
-                    }
-                    if (closed) break;
-                    ++si; sj = 0;             // 跨行继续找 '>'
-                }
-                if (!closed)
-                    throw LexError{tag_line, "标签 '<' 未闭合(缺 '>')"};
-                // 词法层不猜标签含义, 只交原始标签体(已去空白):
-                // 体首带 '/' 即闭合标签, 如 "/fc"、"/i"; 其余为开标签,
-                // 是 font/color 还是斜体 <i>, 由语义层(2号)决定如何处理
-                if (!body.empty() && body[0] == '/')
-                    emit(TokenType::TAG_CLOSE, body, tag_line);
-                else
-                    emit(TokenType::TAG_OPEN, body, tag_line);
-                i = si;                       // 扫描位置跳到 '>' 之后
+                emit(body[0] == '/' ? TokenType::TAG_CLOSE : TokenType::TAG_OPEN, body, ln2);
                 s = lines[i];
-                j = sj + 1;
                 ln2 = static_cast<int>(i) + 1;
             }
             // 本行扫完, 决定内容区是否继续
@@ -290,15 +302,24 @@ int main(int argc, char* argv[]) {
             "00:00:01,000 --> 00:00:05,000\n"
             "no trailing blank\n")));
 
-    // 用例5: 孤立 '<' 未闭合 → 应当报错
-    try {
-        lex(to_lines(
+    // 用例5: 普通 '<' 原样保留，后面的样式标签仍可识别。
+    {
+        auto ts = lex(to_lines(
             "0\n"
             "00:00:01,000 --> 00:00:05,000\n"
-            "a < b and c\n"));
-        std::cout << "用例5: 未按预期报错(需检查!)\n";
-    } catch (const LexError& e) {
-        std::cout << "用例5 正确报错: L" << e.line << " " << e.msg << "\n";
+            "a < b and c\n"
+            "1 < 2 > 0 <i>hello</i> end <\n"));
+        bool ok = ts.size() == 10 &&
+            ts[4].type == TokenType::TEXT && ts[4].text == "a < b and c\n1 < 2 > 0 " &&
+            ts[5].type == TokenType::TAG_OPEN && ts[5].text == "i" &&
+            ts[6].type == TokenType::TEXT && ts[6].text == "hello" &&
+            ts[7].type == TokenType::TAG_CLOSE && ts[7].text == "/i" &&
+            ts[8].type == TokenType::TEXT && ts[8].text == " end <";
+        std::cout << "用例5 正文小于号: " << (ok ? "通过" : "失败") << "\n";
+        if (!ok) {
+            print_tokens("用例5 实际输出", ts);
+            return 1;
+        }
     }
 
     std::cout << "自测结束\n";
