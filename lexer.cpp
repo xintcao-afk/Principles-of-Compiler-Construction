@@ -51,6 +51,23 @@ static bool is_time_line(const std::string& s) {
     return match_time(s, i);
 }
 
+// 保留带有已知样式的混合属性标签，未知属性交给语义层报告。
+// 只有未知属性的尖括号内容按普通正文处理。
+static bool is_style_tag(const std::string& lower, bool starts_inline) {
+    if (lower == "i" || lower == "/i" || lower == "/fc" ||
+        lower.compare(0, 5, "font=") == 0 || lower.compare(0, 6, "color=") == 0) {
+        return true;
+    }
+    const size_t equal = lower.find('=');
+    if (!starts_inline || equal == std::string::npos || equal == 0 ||
+        !(isalpha(static_cast<unsigned char>(lower[0])) || lower[0] == '_') ||
+        lower.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-") != equal) {
+        return false;
+    }
+    return lower.find(",font=", equal + 1) != std::string::npos ||
+           lower.find(",color=", equal + 1) != std::string::npos;
+}
+
 // 试读标签，只在匹配成功时移动正文扫描位置。空行和下一个 '<' 结束试读。
 static bool read_tag(const std::vector<std::string>& lines, size_t& line,
                      size_t& column, std::string& body) {
@@ -64,14 +81,7 @@ static bool read_tag(const std::vector<std::string>& lines, size_t& line,
             const char c = lines[row][pos];
             if (c == '<') return false;
             if (c == '>') {
-                const size_t equal = lower.find('=');
-                // 紧跟 '<' 的未知属性名也交给语义层，以保留其告警行为。
-                const bool unknown_attribute = starts_inline && equal != std::string::npos &&
-                    equal > 0 && (isalpha(static_cast<unsigned char>(lower[0])) || lower[0] == '_') &&
-                    lower.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-", 0) == equal;
-                if (lower != "i" && lower != "/i" && lower != "/fc" &&
-                    lower.compare(0, 5, "font=") != 0 && lower.compare(0, 6, "color=") != 0 &&
-                    !unknown_attribute) return false;
+                if (!is_style_tag(lower, starts_inline)) return false;
                 line = row;
                 column = pos + 1;
                 return true;
@@ -116,22 +126,22 @@ std::vector<Token> lex(const std::vector<std::string>& lines) {
             while (p < cur.size() && isspace(static_cast<unsigned char>(cur[p]))) ++p;
             emit(TokenType::TIME, cur.substr(p, 12), ln);
             ++i;
-            continue;
-        }
-
-        // 序号行: 去掉首尾空白后为纯数字, 且下一行是时间行(前瞻, 防止内容恰为数字被误判)
-        // 注意: 只有序号行允许首尾空白; 时间行和正文的空白一律不动(正文尾部空格是有效内容)
-        size_t sb = 0, se = cur.size();
-        while (sb < se && isspace(static_cast<unsigned char>(cur[sb]))) ++sb;
-        while (se > sb && isspace(static_cast<unsigned char>(cur[se - 1]))) --se;
-        std::string sid = cur.substr(sb, se - sb);
-        bool all_digits = !sid.empty();
-        for (char c : sid)
-            if (!isdigit(static_cast<unsigned char>(c))) { all_digits = false; break; }
-        if (all_digits && i + 1 < n && is_time_line(lines[i + 1])) {
-            emit(TokenType::SID, sid, ln);
-            ++i;
-            continue;
+            // 时间行之后直接扫描正文，首行即使像时间行也按正文处理。
+            if (i == n || is_blank_line(lines[i])) continue;
+        } else {
+            // 序号去掉首尾空白后为纯数字，且下一行必须为时间行。
+            size_t sb = 0, se = cur.size();
+            while (sb < se && isspace(static_cast<unsigned char>(cur[sb]))) ++sb;
+            while (se > sb && isspace(static_cast<unsigned char>(cur[se - 1]))) --se;
+            std::string sid = cur.substr(sb, se - sb);
+            bool all_digits = !sid.empty();
+            for (char c : sid)
+                if (!isdigit(static_cast<unsigned char>(c))) { all_digits = false; break; }
+            if (all_digits && i + 1 < n && is_time_line(lines[i + 1])) {
+                emit(TokenType::SID, sid, ln);
+                ++i;
+                continue;
+            }
         }
 
         // ---------- 内容区: 逐字符扫描, 直到空行/文件尾 ----------
@@ -302,15 +312,18 @@ int main(int argc, char* argv[]) {
             "00:00:01,000 --> 00:00:05,000\n"
             "no trailing blank\n")));
 
-    // 用例5: 普通 '<' 原样保留，后面的样式标签仍可识别。
+    // 用例5: 时间行形状的正文、普通 '<' 和尖括号文本都原样保留。
     {
         auto ts = lex(to_lines(
             "0\n"
             "00:00:01,000 --> 00:00:05,000\n"
+            "00:00:09,000 --> 00:00:10,000\n"
             "a < b and c\n"
+            "a<b=c>d\n"
             "1 < 2 > 0 <i>hello</i> end <\n"));
         bool ok = ts.size() == 10 &&
-            ts[4].type == TokenType::TEXT && ts[4].text == "a < b and c\n1 < 2 > 0 " &&
+            ts[4].type == TokenType::TEXT &&
+            ts[4].text == "00:00:09,000 --> 00:00:10,000\na < b and c\na<b=c>d\n1 < 2 > 0 " &&
             ts[5].type == TokenType::TAG_OPEN && ts[5].text == "i" &&
             ts[6].type == TokenType::TEXT && ts[6].text == "hello" &&
             ts[7].type == TokenType::TAG_CLOSE && ts[7].text == "/i" &&

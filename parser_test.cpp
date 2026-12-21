@@ -332,17 +332,19 @@ static void run_unit_tests() {
         check(ok2, "T16 非法 font 值按默认 5号处理 + warning");
     }
 
-    // 17. 未知标签/属性 容错
+    // 17. 只有未知属性的尖括号文本保留，有效样式中的未知属性仍告警。
     {
         auto r = parse_text(
             "0\n"
             "00:00:01,000 --> 00:00:05,000\n"
-            "<foo=bar>x</fc>\n"
+            "a<b=c>d<foo=bar,font=3>x</fc>\n"
             "\n");
-        bool ok = r.subs.size() == 1 && r.subs[0].content == "x" &&
-                  r.subs[0].runs.size() == 1 && same_style(r.subs[0].runs[0], 5, "black", false) &&
-                  !r.warnings.empty();
-        check(ok, "T17 未知标签/属性容错 + warning");
+        bool ok = r.subs.size() == 1 && r.subs[0].content == "a<b=c>dx" &&
+                  r.subs[0].runs.size() == 2 &&
+                  r.subs[0].runs[0].text == "a<b=c>d" && same_style(r.subs[0].runs[0], 5, "black", false) &&
+                  r.subs[0].runs[1].text == "x" && same_style(r.subs[0].runs[1], 3, "black", false) &&
+                  r.warnings.size() == 1 && r.warnings[0].msg.find("未知标签属性: foo") != std::string::npos;
+        check(ok, "T17 尖括号正文保留，合法样式中的未知属性告警");
     }
 
     // 18. 结构错误: 缺 ARROW / 坏 ARROW / 缺 END / 缺空行分隔 / 非 SID 开头
